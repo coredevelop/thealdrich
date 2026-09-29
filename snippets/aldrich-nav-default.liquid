@@ -62,8 +62,8 @@
     data-aldrich-dropdown>{{ 'sections.aldrich_header.nav_join_give' | t }}</button>
   <div class="aldrich-nav__dropdown aldrich-nav__dropdown--right" id="AldrichNavSupport" hidden>
     <a class="aldrich-nav__sublink" href="{{ base_url }}/support">{{ 'sections.aldrich_header.nav_overview' | t }}</a>
-    <a class="aldrich-nav__sublink" href="{{ base_url }}/support/give">{{ 'sections.aldrich_header.nav_give_make_gift' | t }}</a>
-    <a class="aldrich-nav__sublink" href="{{ base_url }}/support/membership">{{ 'sections.aldrich_header.nav_give_membership' | t }}</a>
+    <a class="aldrich-nav__sublink" href="{% unless routes.root_url == '/' %}{{ routes.root_url }}{% endunless %}/pages/donation">{{ 'sections.aldrich_header.nav_give_make_gift' | t }}</a>
+    <a class="aldrich-nav__sublink" href="{% unless routes.root_url == '/' %}{{ routes.root_url }}{% endunless %}/pages/membership">{{ 'sections.aldrich_header.nav_give_membership' | t }}</a>
     <a class="aldrich-nav__sublink" href="{{ base_url }}/support/aldrich-gala-in-the-garden">{{ 'sections.aldrich_header.nav_give_gala' | t }}</a>
     <a class="aldrich-nav__sublink" href="{{ base_url }}/support/planned-giving">{{ 'sections.aldrich_header.nav_give_planned' | t }}</a>
     <a class="aldrich-nav__sublink" href="{{ base_url }}/support/annual-report">{{ 'sections.aldrich_header.nav_give_annual_report' | t }}</a>

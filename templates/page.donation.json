@@ -153,7 +153,7 @@
           "type": "donation-gift-fields",
           "name": "Donation gift fields",
           "settings": {
-            "suggested_amounts": "5000,1000,500,100,50,25",
+            "suggested_amounts": "5000,1000,500,100,50,10",
             "cover_fee_percent": 3,
             "detection_type": "product",
             "donation_product": "donation-fund",

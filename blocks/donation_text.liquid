@@ -124,11 +124,84 @@
   </div>
 </div>
 
+{%- if block.settings.collapse_levels -%}
+<style>
+.donation-text__body-{{ uid }} details.donation-level { margin: 0 0 20px; }
+.donation-text__body-{{ uid }} details.donation-level > summary { display: block; list-style: none; cursor: pointer; }
+.donation-text__body-{{ uid }} details.donation-level > summary::-webkit-details-marker { display: none; }
+.donation-text__body-{{ uid }} details.donation-level > summary > p { margin: 0; }
+.donation-text__body-{{ uid }} details.donation-level > summary strong { text-decoration: underline; text-underline-offset: 4px; }
+.donation-text__body-{{ uid }} details.donation-level > summary:hover strong { opacity: 0.7; }
+.donation-text__body-{{ uid }} details.donation-level > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.donation-text__body-{{ uid }} .donation-level__body { padding-top: 12px; }
+</style>
+<script>
+(function () {
+var selector = '.donation-text__body-{{ uid }}';
+function isTitle(el) {
+if (el.tagName !== 'P') return false;
+var n = el.firstChild;
+while (n && n.nodeType === 3 && !n.textContent.trim()) n = n.nextSibling;
+return !!(n && n.nodeType === 1 && n.tagName === 'STRONG' && n.textContent.trim());
+}
+function trimLeading(el) {
+while (el.firstChild && ((el.firstChild.nodeType === 3 && !el.firstChild.textContent.trim()) || el.firstChild.nodeName === 'BR')) el.removeChild(el.firstChild);
+}
+function collapse() {
+var root = document.querySelector(selector);
+if (!root || root.getAttribute('data-levels-collapsed')) return;
+var kids = Array.prototype.slice.call(root.children);
+var start = -1;
+for (var i = 0; i < kids.length; i++) {
+if (/^membership levels$/i.test(kids[i].textContent.trim())) { start = i; break; }
+}
+if (start < 0) return;
+root.setAttribute('data-levels-collapsed', 'true');
+var body = null;
+for (var j = start + 1; j < kids.length; j++) {
+var el = kids[j];
+if (isTitle(el)) {
+var strong = el.querySelector('strong');
+var details = document.createElement('details');
+details.className = 'donation-level';
+var summary = document.createElement('summary');
+var label = document.createElement('p');
+label.appendChild(strong);
+summary.appendChild(label);
+details.appendChild(summary);
+body = document.createElement('div');
+body.className = 'donation-level__body';
+details.appendChild(body);
+el.parentNode.insertBefore(details, el);
+trimLeading(el);
+if (el.textContent.trim() || el.querySelector('a, img')) { body.appendChild(el); } else { el.parentNode.removeChild(el); }
+} else if (body) {
+if (el.tagName === 'P') trimLeading(el);
+if (el.tagName === 'P' && !el.textContent.trim() && !el.querySelector('a, img')) { el.parentNode.removeChild(el); continue; }
+body.appendChild(el);
+}
+}
+}
+collapse();
+document.addEventListener('DOMContentLoaded', collapse);
+document.addEventListener('shopify:section:load', collapse);
+document.addEventListener('shopify:block:select', collapse);
+})();
+</script>
+{%- endif -%}
+
 {% schema %}
 {
   "name": "Donation text",
   "tag": null,
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "collapse_levels",
+      "label": "Collapse membership levels",
+      "info": "Each bold title after the 'Membership Levels' line becomes a label that opens on click.",
+      "default": false
+      },
     {
       "type": "text",
       "id": "eyebrow",

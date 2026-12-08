@@ -251,7 +251,7 @@
         "after_submit": "cart",
         "level_label": "Please indicate membership level:",
         "level_placeholder": "Select a membership level",
-        "auto_renewal_label": "Auto renewal",
+        "auto_renewal_label": "Auto Renewal - Renew this membership automatically when it expires. Family level membership and higher receive 10% off membership dues with Auto Renewal. By enrolling in Auto Renewal you are authorizing us to automatically charge your card for your next memberships without any additional action by you.",
         "first_member_label": "First Member First and Last Name",
         "second_member_label": "Second Member First and Last Name",
         "second_member_sublabel": "excluding Artist/Educator/Student",

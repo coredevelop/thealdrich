@@ -67,6 +67,7 @@
           "type": "donation_text",
           "name": "Donation text",
           "settings": {
+            "collapse_levels": false,
             "eyebrow": "Support",
             "heading": "Make a Gift",
             "heading_tag": "h2",
@@ -152,11 +153,13 @@
           "type": "donation-gift-fields",
           "name": "Donation gift fields",
           "settings": {
+            "suggested_amounts": "5000,1000,500,100,50,25",
+            "cover_fee_percent": 3,
             "detection_type": "product",
             "donation_product": "donation-fund",
             "donation_product_type": "Donation",
             "section_heading": "",
-            "intro_text": "<p>Thank you for making a gift to The Aldrich Contemporary Art Museum. Please fill out the form below to complete your gift.</p>",
+            "intro_text": "<p>Thank you for making a gift to The Aldrich Contemporary Art Museum. Please fill out the form below to complete your gift. Contributions of $1,000 and above will be recognized on the Museum’s Donor Wall.</p>",
             "always_show": true,
             "collapsible": false,
             "debug": false,
@@ -343,6 +346,7 @@
         "image_ratio": "landscape",
         "show_image_first": true,
         "show_dates": false,
+        "show_event_datetime": false,
         "show_excerpts": true,
         "show_read_more": false
       }

@@ -379,6 +379,25 @@
         I have submitted an Employer’s Matching Gift Form
       </label>
     </div>
+
+    <div class="donation-gift-fields__checkbox-wrapper-{{ uid }}">
+    <input type="checkbox" id="donation-estate-{{ uid }}" class="donation-gift-fields__checkbox-{{ uid }}" data-property="included_in_estate_plans" value="Yes">
+    <label class="donation-gift-fields__checkbox-label-{{ uid }}" for="donation-estate-{{ uid }}">I have included The Aldrich in my estate plans</label>
+    </div>
+
+    <div class="donation-gift-fields__checkbox-wrapper-{{ uid }}">
+    <input type="checkbox" id="donation-planned-giving-{{ uid }}" class="donation-gift-fields__checkbox-{{ uid }}" data-property="contact_me_planned_giving" value="Yes">
+    <label class="donation-gift-fields__checkbox-label-{{ uid }}" for="donation-planned-giving-{{ uid }}">I would like The Aldrich to contact me with planned giving information</label>
+    </div>
+
+    {%- if block.settings.cover_fee_percent > 0 -%}
+    <div class="donation-gift-fields__checkbox-wrapper-{{ uid }}">
+    <input type="checkbox" id="donation-cover-costs-{{ uid }}" class="donation-gift-fields__checkbox-{{ uid }}" data-property="cover_transaction_costs" value="Yes (+{{ block.settings.cover_fee_percent }}%)">
+    <label class="donation-gift-fields__checkbox-label-{{ uid }}" for="donation-cover-costs-{{ uid }}">Cover transaction costs (+{{ block.settings.cover_fee_percent }}%)</label>
+    </div>
+    <p class="donation-gift-fields__cover-note-{{ uid }}">When you cover transaction costs, The Aldrich will receive 100% of your donation.</p>
+    <p class="donation-gift-fields__cover-total-{{ uid }}" id="donation-cover-total-{{ uid }}" hidden></p>
+    {%- endif -%}
   </div>
   </div>
 </donation-gift-fields-{{ uid }}>
@@ -655,11 +674,116 @@
   })();
 </script>
 
+{%- comment -%} Suggested amounts + cover transaction costs (work with the DonateMe widget) {%- endcomment -%}
+<style>
+.donation-presets-{{ uid }} { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+.donation-presets-{{ uid }} button { min-width: 96px; padding: 10px 16px; border: 1px solid #333; border-radius: 6px; background: #fff; color: #000; font: inherit; letter-spacing: 0.075rem; cursor: pointer; }
+.donation-presets-{{ uid }} button:hover { background: #f1f1f1; }
+.donation-presets-{{ uid }} button.is-active { background: #333; color: #fff; }
+.donation-gift-fields__cover-note-{{ uid }} { margin: 2px 0 0 24px; font-size: 0.75rem; }
+.donation-gift-fields__cover-total-{{ uid }} { margin: 4px 0 0 24px; font-size: 0.75rem; font-weight: 700; }
+</style>
+<script>
+(function () {
+var amounts = String({{ block.settings.suggested_amounts | default: '' | json }} || '').split(',').map(function (a) { return parseFloat(String(a).replace(/[^0-9.]/g, '')); }).filter(function (a) { return a > 0; });
+var feePercent = parseFloat({{ block.settings.cover_fee_percent | default: 0 | json }}) || 0;
+var coverId = 'donation-cover-costs-{{ uid }}';
+var totalId = 'donation-cover-total-{{ uid }}';
+function money(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+function getInput() { return document.getElementById('donation-amount') || document.getElementById('donation-amount-direct') || document.querySelector('.donation-amount-input'); }
+function withFee(base) { return Math.round(base * (1 + feePercent / 100) * 100) / 100; }
+function updateTotal() {
+var note = document.getElementById(totalId);
+var cb = document.getElementById(coverId);
+var input = getInput();
+if (!note || !cb || !input) return;
+var base = parseFloat(input.value);
+if (cb.checked && base > 0) { note.textContent = 'Total with transaction costs: ' + money(withFee(base)); note.hidden = false; } else { note.hidden = true; }
+}
+function buildPresets(input) {
+if (!amounts.length || document.querySelector('.donation-presets-{{ uid }}')) return;
+var container = input.closest('.donation-input-container') || input.parentElement;
+var wrap = document.createElement('div');
+wrap.className = 'donation-presets-{{ uid }}';
+wrap.setAttribute('role', 'group');
+wrap.setAttribute('aria-label', 'Suggested amounts');
+var other;
+function select(btn) {
+wrap.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+}
+amounts.forEach(function (a) {
+var b = document.createElement('button');
+b.type = 'button';
+b.textContent = money(a);
+b.setAttribute('data-amount', a);
+b.addEventListener('click', function () { input.value = a; input.dispatchEvent(new Event('input', { bubbles: true })); select(b); updateTotal(); });
+wrap.appendChild(b);
+});
+other = document.createElement('button');
+other.type = 'button';
+other.textContent = 'Other';
+other.addEventListener('click', function () { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); select(other); input.focus(); updateTotal(); });
+wrap.appendChild(other);
+container.parentNode.insertBefore(wrap, container);
+input.addEventListener('input', function (e) {
+if (!e.isTrusted) return;
+var v = parseFloat(input.value);
+var match = null;
+wrap.querySelectorAll('button[data-amount]').forEach(function (b) { if (parseFloat(b.getAttribute('data-amount')) === v) match = b; });
+select(input.value === '' ? null : (match || other));
+});
+}
+function init() {
+var input = getInput();
+if (!input) return false;
+buildPresets(input);
+input.addEventListener('input', updateTotal);
+var cb = document.getElementById(coverId);
+if (cb) cb.addEventListener('change', updateTotal);
+updateTotal();
+return true;
+}
+document.addEventListener('click', function (e) {
+if (!e.target.closest || !e.target.closest('.preset-button-donate')) return;
+var cb = document.getElementById(coverId);
+var input = getInput();
+if (!cb || !cb.checked || !(feePercent > 0) || !input) return;
+var base = parseFloat(input.value);
+if (!(base > 0)) return;
+var total = withFee(base).toFixed(2);
+input.value = total;
+setTimeout(function () { if (input.value === total) input.value = base; }, 0);
+}, true);
+if (!init()) {
+var tries = 0;
+var timer = setInterval(function () { if (init() || ++tries > 40) clearInterval(timer); }, 250);
+}
+})();
+</script>
+
 {% schema %}
 {
   "name": "Donation gift fields",
   "tag": null,
   "settings": [
+    {
+      "type": "header",
+      "content": "Suggested amounts"
+      },
+      {
+        "type": "text",
+        "id": "suggested_amounts",
+        "label": "Suggested amounts",
+        "info": "Comma-separated, largest first. Shown as buttons above the amount box, followed by an Other button. Leave blank to hide.",
+        "default": "5000,1000,500,100,50,25"
+        },
+        {
+          "type": "number",
+          "id": "cover_fee_percent",
+          "label": "Cover transaction costs (%)",
+          "info": "Adds this percentage to the donation when the donor ticks the box. Set to 0 to hide the option.",
+          "default": 3
+          },
     {
       "type": "header",
       "content": "Detection settings"

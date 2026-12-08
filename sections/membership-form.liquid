@@ -193,6 +193,75 @@
     opacity: 0.6;
     pointer-events: none;
   }
+
+  [data-section-id="{{ section.id }}"] .membership-form__gift {
+    margin: 4px 0 28px;
+    padding: 20px 20px 4px;
+    border: 1px solid #ced4da;
+    border-radius: .25rem;
+    }
+
+    [data-section-id="{{ section.id }}"] .membership-form__gift[hidden] {
+      display: none;
+      }
+
+      [data-section-id="{{ section.id }}"] .membership-form__gift-heading {
+        margin: 0 0 16px;
+        font-size: 1.125rem;
+        font-weight: 700;
+        line-height: 1.4;
+        }
+
+        [data-section-id="{{ section.id }}"] .membership-form__gift-heading:not(:first-child) {
+          margin-top: 8px;
+          }
+
+          [data-section-id="{{ section.id }}"] .membership-form__gift-subheading {
+            margin: 0 0 12px;
+            font-size: 0.875rem;
+            }
+
+            [data-section-id="{{ section.id }}"] .membership-form__gift-row {
+              display: grid;
+              grid-template-columns: 1fr;
+              column-gap: 16px;
+              }
+
+              @media (min-width: 750px) {
+                [data-section-id="{{ section.id }}"] .membership-form__gift-row {
+                  grid-template-columns: 1fr 1fr;
+                  }
+                  [data-section-id="{{ section.id }}"] .membership-form__gift-row--3 {
+                    grid-template-columns: 2fr 1fr 1fr;
+                    }
+                    }
+
+                    [data-section-id="{{ section.id }}"] .membership-form__field input[type="tel"],
+                    [data-section-id="{{ section.id }}"] .membership-form__field input[type="email"],
+                    [data-section-id="{{ section.id }}"] .membership-form__field textarea {
+                      display: block;
+                      width: 100%;
+                      padding: .375rem .75rem;
+                      font-size: 1rem;
+                      font-weight: 400;
+                      line-height: 1.5;
+                      color: #495057;
+                      background-color: #fff;
+                      background-clip: padding-box;
+                      border: 1px solid #ced4da;
+                      border-radius: .25rem;
+                      }
+
+                      [data-section-id="{{ section.id }}"] .membership-form__field input[type="tel"],
+                      [data-section-id="{{ section.id }}"] .membership-form__field input[type="email"] {
+                        height: calc(1em + 0.75rem + 2px);
+                        line-height: 1;
+                        }
+
+                        [data-section-id="{{ section.id }}"] .membership-form__field textarea {
+                          min-height: 80px;
+                          resize: vertical;
+                          }
 </style>
 
 <div
@@ -281,6 +350,104 @@
           >
           <label for="membership-auto-renewal-{{ section.id }}">{{ section.settings.auto_renewal_label | escape }}</label>
         </div>
+      </div>
+
+      {%- comment -%} Gift membership {%- endcomment -%}
+      <div class="membership-form__field">
+      <div class="membership-form__checkbox-row">
+      <input type="checkbox" id="membership-gift-{{ section.id }}" data-gift-toggle data-property="Gift Membership" value="Yes">
+      <label for="membership-gift-{{ section.id }}">This membership is a gift</label>
+      </div>
+      </div>
+
+      <div class="membership-form__gift" data-gift-fields hidden>
+      <h4 class="membership-form__gift-heading">Gift Membership</h4>
+
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-renewal-{{ section.id }}">Send renewal notice to</label>
+      <input type="text" id="gift-renewal-{{ section.id }}" class="membership-form__input" data-property="Gift: Send Renewal Notice To">
+      </div>
+
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-deliver-{{ section.id }}">Deliver membership to</label>
+      <select id="gift-deliver-{{ section.id }}" class="membership-form__select" data-property="Gift: Deliver Membership To">
+      <option value="Gift Recipient" selected>Gift Recipient</option>
+      <option value="Myself">Myself</option>
+      </select>
+      </div>
+
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-from-{{ section.id }}">This gift is from</label>
+      <input type="text" id="gift-from-{{ section.id }}" class="membership-form__input" data-property="Gift: From">
+      </div>
+
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-message-{{ section.id }}">Gift message</label>
+      <textarea id="gift-message-{{ section.id }}" class="membership-form__textarea" rows="3" data-property="Gift: Message"></textarea>
+      </div>
+
+      <h4 class="membership-form__gift-heading">Gift to</h4>
+      <p class="membership-form__gift-subheading">Member name:</p>
+
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-title-{{ section.id }}">Title</label>
+      <select id="gift-title-{{ section.id }}" class="membership-form__select" data-property="Gift To: Title">
+      <option value="" selected></option>
+      <option value="Mr.">Mr.</option>
+      <option value="Mrs.">Mrs.</option>
+      <option value="Ms.">Ms.</option>
+      <option value="Miss">Miss</option>
+      <option value="Dr.">Dr.</option>
+      <option value="Mx.">Mx.</option>
+      </select>
+      </div>
+
+      <div class="membership-form__gift-row">
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-first-{{ section.id }}">First name <span class="membership-form__required">*</span></label>
+      <input type="text" id="gift-first-{{ section.id }}" class="membership-form__input" data-property="Gift To: First Name" required>
+      </div>
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-last-{{ section.id }}">Last name <span class="membership-form__required">*</span></label>
+      <input type="text" id="gift-last-{{ section.id }}" class="membership-form__input" data-property="Gift To: Last Name" required>
+      </div>
+      </div>
+
+      <div class="membership-form__gift-row">
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-phone-{{ section.id }}">Phone</label>
+      <input type="tel" id="gift-phone-{{ section.id }}" class="membership-form__input" data-property="Gift To: Phone">
+      </div>
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-email-{{ section.id }}">Email</label>
+      <input type="email" id="gift-email-{{ section.id }}" class="membership-form__input" data-property="Gift To: Email">
+      </div>
+      </div>
+
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-country-{{ section.id }}">Country</label>
+      <input type="text" id="gift-country-{{ section.id }}" class="membership-form__input" data-property="Gift To: Country" value="United States">
+      </div>
+
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-address-{{ section.id }}">Address</label>
+      <input type="text" id="gift-address-{{ section.id }}" class="membership-form__input" data-property="Gift To: Address">
+      </div>
+
+      <div class="membership-form__gift-row membership-form__gift-row--3">
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-city-{{ section.id }}">City</label>
+      <input type="text" id="gift-city-{{ section.id }}" class="membership-form__input" data-property="Gift To: City">
+      </div>
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-state-{{ section.id }}">State</label>
+      <input type="text" id="gift-state-{{ section.id }}" class="membership-form__input" data-property="Gift To: State">
+      </div>
+      <div class="membership-form__field">
+      <label class="membership-form__label" for="gift-zip-{{ section.id }}">Zip Code</label>
+      <input type="text" id="gift-zip-{{ section.id }}" class="membership-form__input" data-property="Gift To: Zip Code">
+      </div>
+      </div>
       </div>
 
       {%- comment -%} First member name {%- endcomment -%}
@@ -404,6 +571,18 @@
           this.submitButton.addEventListener('click', () => this.handleSubmit());
         }
 
+        this.giftToggle = this.querySelector('[data-gift-toggle]');
+        this.giftFields = this.querySelector('[data-gift-fields]');
+        if (this.giftToggle && this.giftFields) {
+          const syncGift = () => {
+            const isGift = this.giftToggle.checked;
+            this.giftFields.hidden = !isGift;
+            this.giftFields.querySelectorAll('input, select, textarea').forEach((el) => { el.disabled = !isGift; });
+            };
+            this.giftToggle.addEventListener('change', syncGift);
+            syncGift();
+            }
+
         if (this.levelSelect) {
           this.levelSelect.addEventListener('change', () => this.debugSellingPlanAllocations());
         }
@@ -447,6 +626,7 @@
         const properties = {};
 
         this.querySelectorAll('[data-property]').forEach((input) => {
+            if (input.disabled) return;
           const name = input.dataset.property;
           if (input.type === 'checkbox') {
             if (input.checked) properties[name] = input.value || 'Yes';
@@ -508,6 +688,15 @@
           firstNameInput.focus();
           return;
         }
+
+        if (this.giftToggle && this.giftToggle.checked) {
+          const missingGift = Array.from(this.querySelectorAll('[data-gift-fields] [required]')).find((el) => !el.value.trim());
+          if (missingGift) {
+            this.showError('Please complete the required gift recipient fields.');
+            missingGift.focus();
+            return;
+            }
+            }
 
         const item = {
           id: Number(variantId),

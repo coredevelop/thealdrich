@@ -194,14 +194,6 @@
     pointer-events: none;
   }
 
-  [data-section-id="{{ section.id }}"] .membership-form__additional-gift-heading {
-    margin: 0 0 8px;
-    color: rgb(33, 37, 41);
-    font-size: 1.125rem;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
   [data-section-id="{{ section.id }}"] .membership-form__additional-gift-amount {
     position: relative;
     max-width: 240px;
@@ -549,9 +541,6 @@
         -%}
         {%- if section.settings.show_additional_gift and additional_gift_product != blank -%}
           <div class="membership-form__field membership-form__additional-gift">
-            {%- if section.settings.additional_gift_heading != blank -%}
-              <p class="membership-form__additional-gift-heading">{{ section.settings.additional_gift_heading | escape }}</p>
-            {%- endif -%}
             <label class="membership-form__label" for="membership-additional-gift-{{ section.id }}">
               {{ section.settings.additional_gift_amount_label | escape }}
             </label>
@@ -946,15 +935,9 @@
       },
       {
         "type": "text",
-        "id": "additional_gift_heading",
-        "label": "Additional gift heading",
-        "default": "Add an additional gift"
-      },
-      {
-        "type": "text",
         "id": "additional_gift_amount_label",
         "label": "Additional gift amount label",
-        "default": "Amount:"
+        "default": "Add an additional gift amount"
       },
       {
         "type": "product",

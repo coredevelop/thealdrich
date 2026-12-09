@@ -194,6 +194,32 @@
     pointer-events: none;
   }
 
+  [data-section-id="{{ section.id }}"] .membership-form__additional-gift-heading {
+    margin: 0 0 8px;
+    color: rgb(33, 37, 41);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  [data-section-id="{{ section.id }}"] .membership-form__additional-gift-amount {
+    position: relative;
+    max-width: 240px;
+  }
+
+  [data-section-id="{{ section.id }}"] .membership-form__additional-gift-currency {
+    position: absolute;
+    top: 50%;
+    left: .75rem;
+    transform: translateY(-50%);
+    color: #495057;
+    pointer-events: none;
+  }
+
+  [data-section-id="{{ section.id }}"] .membership-form__additional-gift-amount input[type="text"] {
+    padding-left: 1.6rem;
+  }
+
   [data-section-id="{{ section.id }}"] .membership-form__gift {
     margin: 4px 0 28px;
     padding: 20px 20px 4px;
@@ -514,6 +540,38 @@
         >
       </div>
 
+        {%- comment -%} Additional gift (uses the DonateMe donation product) {%- endcomment -%}
+        {%- liquid
+          assign additional_gift_product = section.settings.additional_gift_product
+          if additional_gift_product == blank
+            assign additional_gift_product = all_products['donation-fund']
+          endif
+        -%}
+        {%- if section.settings.show_additional_gift and additional_gift_product != blank -%}
+          <div class="membership-form__field membership-form__additional-gift">
+            {%- if section.settings.additional_gift_heading != blank -%}
+              <p class="membership-form__additional-gift-heading">{{ section.settings.additional_gift_heading | escape }}</p>
+            {%- endif -%}
+            <label class="membership-form__label" for="membership-additional-gift-{{ section.id }}">
+              {{ section.settings.additional_gift_amount_label | escape }}
+            </label>
+            <div class="membership-form__additional-gift-amount">
+              <span class="membership-form__additional-gift-currency" aria-hidden="true">$</span>
+              <input
+                type="text"
+                id="membership-additional-gift-{{ section.id }}"
+                class="membership-form__input"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0.00"
+                data-additional-gift-amount
+                data-product-id="{{ additional_gift_product.id }}"
+                data-minimum="{{ section.settings.additional_gift_minimum | default: 0 }}"
+              >
+            </div>
+          </div>
+        {%- endif -%}
+
       {%- comment -%} Digital card note + opt out {%- endcomment -%}
       <div class="membership-form__note">
         {%- if section.settings.digital_card_note != blank -%}
@@ -698,6 +756,42 @@
             }
             }
 
+        const giftAmountInput = this.querySelector('[data-additional-gift-amount]');
+        const giftAmountRaw = giftAmountInput ? giftAmountInput.value.replace(/[$,\s]/g, '') : '';
+        let giftVariantId = null;
+
+        if (giftAmountRaw !== '') {
+          const giftAmount = parseFloat(giftAmountRaw);
+          const giftMinimum = parseFloat(giftAmountInput.dataset.minimum || '0');
+
+          if (!Number.isFinite(giftAmount) || giftAmount <= 0 || giftAmount < giftMinimum) {
+            this.showError(`Please enter an additional gift amount of at least $${giftMinimum}.`);
+            giftAmountInput.focus();
+            return;
+          }
+
+          this.submitButton.setAttribute('aria-busy', 'true');
+
+          try {
+            const giftVariantResponse = await fetch('/apps/donation/create-variant', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                productId: giftAmountInput.dataset.productId,
+                price: Number.isInteger(giftAmount) ? String(giftAmount) : giftAmount.toFixed(2),
+                frequency: 'once'
+              })
+            });
+            const giftVariantData = await giftVariantResponse.json();
+            if (!giftVariantResponse.ok || !giftVariantData.variantId) throw new Error('No donation variant returned');
+            giftVariantId = String(giftVariantData.variantId).split('/').pop();
+          } catch (error) {
+            this.showError('Sorry, we could not add your additional gift. Please try again.');
+            this.submitButton.removeAttribute('aria-busy');
+            return;
+          }
+        }
+
         const item = {
           id: Number(variantId),
           quantity: 1,
@@ -721,6 +815,27 @@
             this.showError(errorBody.description || 'Sorry, we could not add this membership to your cart. Please try again.');
             this.submitButton.removeAttribute('aria-busy');
             return;
+          }
+
+          if (giftVariantId) {
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+            let giftAdded = false;
+            for (let attempt = 0; attempt < 3 && !giftAdded; attempt++) {
+              if (attempt > 0) await sleep(800);
+              const giftResponse = await fetch('/cart/add.js', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: [{ id: Number(giftVariantId), quantity: 1 }] })
+              });
+              giftAdded = giftResponse.ok;
+            }
+
+            if (!giftAdded) {
+              document.dispatchEvent(new CustomEvent('cart:updated'));
+              this.showError('Your membership was added to your cart, but we could not add your additional gift. Please try again.');
+              this.submitButton.removeAttribute('aria-busy');
+              return;
+            }
           }
 
           document.dispatchEvent(new CustomEvent('cart:updated'));
@@ -823,6 +938,36 @@
       "label": "Note label",
       "default": "Note"
     },
+      {
+        "type": "checkbox",
+        "id": "show_additional_gift",
+        "label": "Show additional gift",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "additional_gift_heading",
+        "label": "Additional gift heading",
+        "default": "Add an additional gift"
+      },
+      {
+        "type": "text",
+        "id": "additional_gift_amount_label",
+        "label": "Additional gift amount label",
+        "default": "Amount:"
+      },
+      {
+        "type": "product",
+        "id": "additional_gift_product",
+        "label": "Additional gift donation product",
+        "info": "DonateMe donation product. Defaults to Donation Fund."
+      },
+      {
+        "type": "number",
+        "id": "additional_gift_minimum",
+        "label": "Additional gift minimum amount",
+        "default": 5
+      },
     {
       "type": "text",
       "id": "digital_card_note",

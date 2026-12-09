@@ -183,7 +183,12 @@
   {% if block.settings.section_heading != blank or block.settings.collapsible %}
   <div class="donation-gift-fields__header-{{ uid }}" data-header>
     {% if block.settings.section_heading != blank %}
-      <h2 class="donation-gift-fields__heading-{{ uid }}">{{ block.settings.section_heading }}</h2>
+      <div class="donation-gift-fields__header-text-{{ uid }}">
+        <h2 class="donation-gift-fields__heading-{{ uid }}">{{ block.settings.section_heading }}</h2>
+        {%- if block.settings.highlight_header and block.settings.header_tagline != blank -%}
+        <p class="donation-gift-fields__tagline-{{ uid }}">{{ block.settings.header_tagline | escape }}</p>
+        {%- endif -%}
+      </div>>
     {% endif %}
     {% if block.settings.collapsible %}
       <svg
@@ -704,6 +709,15 @@
 .donation-presets-{{ uid }} button.is-active { background: #333; color: #fff; }
 .donation-gift-fields__cover-note-{{ uid }} { margin: 2px 0 0 24px; font-size: 0.75rem; }
 .donation-gift-fields__cover-total-{{ uid }} { margin: 4px 0 0 24px; font-size: 0.75rem; font-weight: 700; }
+{%- if block.settings.highlight_header -%}
+.donation-gift-fields__header-{{ uid }} { background: {{ block.settings.highlight_color }}; padding: 18px 22px; border-radius: 6px; margin-bottom: 0; transition: filter 0.2s ease; }
+.donation-gift-fields__header-{{ uid }}:hover { filter: brightness(0.96); }
+.donation-gift-fields__header-{{ uid }}:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+.donation-gift-fields__header-{{ uid }}[aria-expanded="true"] { margin-bottom: 24px; }
+.donation-gift-fields__header-{{ uid }} .donation-gift-fields__heading-{{ uid }} { font-size: 24px; font-weight: 700; color: #000; }
+.donation-gift-fields__header-{{ uid }} .donation-gift-fields__toggle-{{ uid }} { width: 28px; height: 28px; color: #000; flex-shrink: 0; }
+.donation-gift-fields__tagline-{{ uid }} { margin: 4px 0 0; font-size: 0.875rem; line-height: 1.4; color: #000; }
+{%- endif -%}
 </style>
 <script>
 (function () {
@@ -883,6 +897,25 @@ var timer = setInterval(function () { if (init() || ++tries > 40) clearInterval(
         "info": "Hides the DonateMe widget (frequency, amounts, Donate button) on this page while the section is collapsed.",
         "default": false
         },
+        {
+          "type": "checkbox",
+          "id": "highlight_header",
+          "label": "Highlight the heading bar",
+          "info": "Shows the heading as a colored bar with a tagline. Best with a collapsible section (e.g. on the cart page).",
+          "default": false
+          },
+          {
+            "type": "text",
+            "id": "header_tagline",
+            "label": "Heading bar tagline",
+            "default": "Add a gift to support The Aldrich"
+            },
+            {
+              "type": "color",
+              "id": "highlight_color",
+              "label": "Heading bar color",
+              "default": "#FFE100"
+              },
     {
       "type": "checkbox",
       "id": "debug",

@@ -710,13 +710,13 @@
 .donation-gift-fields__cover-note-{{ uid }} { margin: 2px 0 0 24px; font-size: 0.75rem; }
 .donation-gift-fields__cover-total-{{ uid }} { margin: 4px 0 0 24px; font-size: 0.75rem; font-weight: 700; }
 {%- if block.settings.highlight_header -%}
-.donation-gift-fields__header-{{ uid }} { background: {{ block.settings.highlight_color }}; padding: 18px 22px; border-radius: 6px; margin-bottom: 0; transition: filter 0.2s ease; }
+.donation-gift-fields__header-{{ uid }} { background: {{ block.settings.highlight_color }}; padding: 8px 16px; border-radius: 6px; margin-bottom: 0; transition: filter 0.2s ease; }
 .donation-gift-fields__header-{{ uid }}:hover { filter: brightness(0.96); }
 .donation-gift-fields__header-{{ uid }}:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
 .donation-gift-fields__header-{{ uid }}[aria-expanded="true"] { margin-bottom: 24px; }
-.donation-gift-fields__header-{{ uid }} .donation-gift-fields__heading-{{ uid }} { font-size: 24px; font-weight: 700; color: #000; }
-.donation-gift-fields__header-{{ uid }} .donation-gift-fields__toggle-{{ uid }} { width: 28px; height: 28px; color: #000; flex-shrink: 0; }
-.donation-gift-fields__tagline-{{ uid }} { margin: 4px 0 0; font-size: 0.875rem; line-height: 1.4; color: #000; }
+.donation-gift-fields__header-{{ uid }} .donation-gift-fields__heading-{{ uid }} { font-size: 18px; line-height: 1.2; font-weight: 700; color: #000; }
+.donation-gift-fields__header-{{ uid }} .donation-gift-fields__toggle-{{ uid }} { width: 22px; height: 22px; color: #000; flex-shrink: 0; }
+.donation-gift-fields__tagline-{{ uid }} { margin: 2px 0 0; font-size: 0.75rem; line-height: 1.3; color: #000; }
 {%- endif -%}
 </style>
 <script>

@@ -690,11 +690,30 @@
           }
 
           this.log('saved properties', merged);
+          this.refreshCartItemsSection();
           document.dispatchEvent(new CustomEvent('cart:updated'));
         } catch (error) {
           console.error('Error updating cart properties:', error);
         }
       }
+
+      // On the cart page, re-render the cart items list so the saved gift details show without a reload.
+      async refreshCartItemsSection() {
+        const section = document.querySelector('[id^="shopify-section-"][id$="__cart-items"]');
+        if (!section) return;
+        const sectionId = section.id.replace('shopify-section-', '');
+        try {
+          const response = await fetch(window.location.pathname + '?sections=' + encodeURIComponent(sectionId));
+          if (!response.ok) return;
+          const data = await response.json();
+          if (!data || !data[sectionId]) return;
+          const doc = new DOMParser().parseFromString(data[sectionId], 'text/html');
+          const fresh = doc.getElementById(section.id);
+          if (fresh) section.innerHTML = fresh.innerHTML;
+          } catch (error) {
+            console.error('Error refreshing cart items:', error);
+            }
+            }
     }
 
     customElements.define('donation-gift-fields-{{ uid }}', DonationGiftFields{{ uid }});

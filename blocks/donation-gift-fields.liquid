@@ -457,14 +457,36 @@
         const toggle = this.querySelector('[data-toggle]');
         const content = this.querySelector('[data-content]');
 
-        if (header && toggle && content) {
-          header.addEventListener('click', () => {
-            this.isCollapsed = !this.isCollapsed;
-            toggle.classList.toggle('collapsed', this.isCollapsed);
-            content.classList.toggle('hidden', this.isCollapsed);
-          });
-        }
-      }
+    if (header && toggle && content) {
+    const collapseWidget = {{ block.settings.collapse_donation_widget | json }};
+    const apply = () => {
+    toggle.classList.toggle('collapsed', this.isCollapsed);
+    content.classList.toggle('hidden', this.isCollapsed);
+    header.setAttribute('aria-expanded', this.isCollapsed ? 'false' : 'true');
+    if (collapseWidget) {
+    document.querySelectorAll('.donation-widget').forEach((widget) => {
+    const target = widget.closest('.shopify-app-block') || widget;
+    target.style.display = this.isCollapsed ? 'none' : '';
+    });
+    }
+    };
+    this.isCollapsed = {{ block.settings.start_collapsed | json }};
+    header.setAttribute('role', 'button');
+    header.setAttribute('tabindex', '0');
+    header.addEventListener('click', () => {
+    this.isCollapsed = !this.isCollapsed;
+    apply();
+    });
+    header.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    this.isCollapsed = !this.isCollapsed;
+    apply();
+    });
+    apply();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
+    }
+  }
 
       async checkCartForDonation() {
         try {
@@ -847,6 +869,20 @@ var timer = setInterval(function () { if (init() || ++tries > 40) clearInterval(
       "label": "Make section collapsible",
       "default": false
     },
+    {
+      "type": "checkbox",
+      "id": "start_collapsed",
+      "label": "Start collapsed",
+      "info": "Only used when the section is collapsible.",
+      "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "collapse_donation_widget",
+        "label": "Also collapse the donation widget",
+        "info": "Hides the DonateMe widget (frequency, amounts, Donate button) on this page while the section is collapsed.",
+        "default": false
+        },
     {
       "type": "checkbox",
       "id": "debug",

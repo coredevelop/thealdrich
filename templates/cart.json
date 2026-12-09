@@ -56,7 +56,7 @@
             "section_heading": "Make a Gift",
             "intro_text": "<p>Thank you for making a gift to The Aldrich Contemporary Art Museum. Please fill out the form below to complete your gift. Contributions of $1,000 and above will be recognized on the Museum’s Donor Wall.</p>",
             "always_show": true,
-            "collapsible": false,
+            "collapsible": true,
             "debug": false,
             "desktop_width_percent": 60,
             "padding": 30,

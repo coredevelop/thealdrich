@@ -22,6 +22,26 @@
         "show_vendor": true
       }
     },
+    "cart-footer": {
+      "type": "main-cart-footer",
+      "blocks": {
+        "subtotal": {
+          "type": "subtotal",
+          "settings": {}
+        },
+        "buttons": {
+          "type": "buttons",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "subtotal",
+        "buttons"
+      ],
+      "settings": {
+        "show_notes": true
+      }
+    },
     "1783962538a6f635aa": {
       "type": "_blocks",
       "blocks": {
@@ -59,26 +79,6 @@
       ],
       "settings": {}
     },
-    "cart-footer": {
-      "type": "main-cart-footer",
-      "blocks": {
-        "subtotal": {
-          "type": "subtotal",
-          "settings": {}
-        },
-        "buttons": {
-          "type": "buttons",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "subtotal",
-        "buttons"
-      ],
-      "settings": {
-        "show_notes": true
-      }
-    },
     "17837157088292642a": {
       "type": "apps",
       "blocks": {
@@ -109,7 +109,7 @@
             "donate_button_hover_text_color": "#ffffff",
             "enable_read_more": false,
             "description_char_limit": 150,
-            "enable_frequency_selection": false,
+            "enable_frequency_selection": true,
             "enable_fee_recovery": false,
             "fee_recovery_text": "I would like to help cover the transaction fee of {fee_amount}",
             "fee_checkbox_color": "#6C8ED0"

@@ -22,26 +22,6 @@
         "show_vendor": true
       }
     },
-    "cart-footer": {
-      "type": "main-cart-footer",
-      "blocks": {
-        "subtotal": {
-          "type": "subtotal",
-          "settings": {}
-        },
-        "buttons": {
-          "type": "buttons",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "subtotal",
-        "buttons"
-      ],
-      "settings": {
-        "show_notes": true
-      }
-    },
     "1783962538a6f635aa": {
       "type": "_blocks",
       "blocks": {
@@ -80,6 +60,26 @@
         "donation_gift_fields_DqgcLF"
       ],
       "settings": {}
+    },
+    "cart-footer": {
+      "type": "main-cart-footer",
+      "blocks": {
+        "subtotal": {
+          "type": "subtotal",
+          "settings": {}
+        },
+        "buttons": {
+          "type": "buttons",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "subtotal",
+        "buttons"
+      ],
+      "settings": {
+        "show_notes": true
+      }
     },
     "17837157088292642a": {
       "type": "apps",
@@ -129,8 +129,8 @@
   "order": [
     "breadcrumbs",
     "cart-items",
-    "cart-footer",
     "1783962538a6f635aa",
+    "cart-footer",
     "17837157088292642a"
   ]
 }
